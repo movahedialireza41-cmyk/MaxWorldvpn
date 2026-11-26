@@ -21,21 +21,24 @@ android {
         }
     }
 
-    // One fixed key for every build, so a new APK installs over the old one (no "package conflicts").
+    // The release key comes from environment variables; nothing secret lives in the repo.
+    // Without them the build still works, signed with the standard debug key.
+    val mwStore = System.getenv("MW_KEYSTORE_FILE")
     signingConfigs {
-        getByName("debug") {
-            storeFile = file("maxworld.keystore")
-            storePassword = "android"
-            keyAlias = "maxworld"
-            keyPassword = "android"
+        if (!mwStore.isNullOrBlank() && file(mwStore).exists()) {
+            create("mw") {
+                storeFile = file(mwStore)
+                storePassword = System.getenv("MW_STORE_PASSWORD")
+                keyAlias = System.getenv("MW_KEY_ALIAS")
+                keyPassword = System.getenv("MW_KEY_PASSWORD")
+            }
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Signed with the debug key so the release APK is installable directly.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("mw") ?: signingConfigs.getByName("debug")
         }
     }
 
