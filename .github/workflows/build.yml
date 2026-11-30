@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches: [ main, master ]
+    paths-ignore:
+      - 'RELEASE_NOTES.md'
 
 permissions:
   contents: write
